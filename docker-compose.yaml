@@ -4,8 +4,6 @@ services:
     image: spark-cluster:4.0.0
     container_name: spark-master
     command: /opt/spark/bin/spark-class org.apache.spark.deploy.master.Master
-    environment:
-      - SPARK_MASTER_OPTS=-Dspark.jars.packages=io.delta:delta-spark_2.13:4.0.0 -Dspark.sql.extensions=io.delta.sql.DeltaSparkSessionExtension -Dspark.sql.catalog.spark_catalog=org.apache.spark.sql.delta.catalog.DeltaCatalog
     ports:
       - "7077:7077"
       - "8080:8080"
@@ -18,8 +16,6 @@ services:
     image: spark-cluster:4.0.0
     container_name: spark-worker-1
     command: /opt/spark/bin/spark-class org.apache.spark.deploy.worker.Worker -m 2g -c 3 spark://spark-master:7077
-    environment:
-      - SPARK_WORKER_OPTS=-Dspark.jars.packages=io.delta:delta-spark_2.13:4.0.0
     ports:
       - "8081:8081"
     volumes:
@@ -33,8 +29,6 @@ services:
     image: spark-cluster:4.0.0
     container_name: spark-worker-2
     command: /opt/spark/bin/spark-class org.apache.spark.deploy.worker.Worker -m 2g -c 3 spark://spark-master:7077
-    environment:
-      - SPARK_WORKER_OPTS=-Dspark.jars.packages=io.delta:delta-spark_2.13:4.0.0
     ports:
       - "8082:8081"
     volumes:
@@ -49,13 +43,13 @@ services:
     container_name: spark-jupyter
     command: jupyter lab --ip=0.0.0.0 --port=8888 --no-browser --allow-root --ServerApp.token=spark
     environment:
-      - PYSPARK_SUBMIT_ARGS=--packages io.delta:delta-spark_2.13:4.0.0 --conf spark.sql.extensions=io.delta.sql.DeltaSparkSessionExtension --conf spark.sql.catalog.spark_catalog=org.apache.spark.sql.delta.catalog.DeltaCatalog pyspark-shell
+      - SPARK_MASTER=spark://spark-master:7077
+      - PYSPARK_SUBMIT_ARGS=--conf spark.sql.extensions=io.delta.sql.DeltaSparkSessionExtension --conf spark.sql.catalog.spark_catalog=org.apache.spark.sql.delta.catalog.DeltaCatalog pyspark-shell
     ports:
       - "8888:8888"
     volumes:
       - ./data:/data
-      - ./nyc-taxi-pipeline:/workspace/nyc-taxi-pipeline
-      - ./stackoverflow-analytics-pipeline:/workspace/stackoverflow-analytics-pipeline
+      - ./notebooks:/workspace/nyc-taxi-pipeline/notebooks
     depends_on:
       - spark-master
     networks:

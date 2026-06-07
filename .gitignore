@@ -25,3 +25,6 @@ data/
 # IDE
 .idea/
 .vscode/
+
+# My specific files
+discussions/
