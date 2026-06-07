@@ -1,0 +1,27 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Spark
+spark-warehouse/
+derby.log
+metastore_db/
+
+# Data files (large, generated)
+data/
+*.parquet
+*.csv
+*.json
+
+# macOS
+.DS_Store
+
+# IDE
+.idea/
+.vscode/

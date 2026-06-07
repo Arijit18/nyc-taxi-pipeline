@@ -1,0 +1,38 @@
+# =============== NYC Taxi data notes ================== #
+
+Schema: ---------------------------------------------------
+
+root
+ |-- VendorID: integer (nullable = true)
+ |-- tpep_pickup_datetime: timestamp_ntz (nullable = true)
+ |-- tpep_dropoff_datetime: timestamp_ntz (nullable = true)
+ |-- passenger_count: long (nullable = true)
+ |-- trip_distance: double (nullable = true)
+ |-- RatecodeID: long (nullable = true)
+ |-- store_and_fwd_flag: string (nullable = true)
+ |-- PULocationID: integer (nullable = true)
+ |-- DOLocationID: integer (nullable = true)
+ |-- payment_type: long (nullable = true)
+ |-- fare_amount: double (nullable = true)
+ |-- extra: double (nullable = true)
+ |-- mta_tax: double (nullable = true)
+ |-- tip_amount: double (nullable = true)
+ |-- tolls_amount: double (nullable = true)
+ |-- improvement_surcharge: double (nullable = true)
+ |-- total_amount: double (nullable = true)
+ |-- congestion_surcharge: double (nullable = true)
+ |-- Airport_fee: double (nullable = true)
+
+# ===================== Delta catalog ===============
+
+spark = SparkSession.builder \
+    .master("spark://spark-master:7077") \
+    .appName("NYC-Taxi-Data-Gold-Aggregations") \
+    .config("spark.jars.packages", "io.delta:delta-spark_2.13:4.0.0") \
+    .config("spark.sql.extensions", "io.delta.sql.DeltaSparkSessionExtension") \
+    .config("spark.sql.catalog.spark_catalog", "org.apache.spark.sql.delta.catalog.DeltaCatalog") \
+    .config("spark.executor.memory", "1500m") \
+    .config("spark.cores.max", "6") \
+    .getOrCreate()
+
+silver_data.write.format("delta").option("path", "/data/gold/cleaned_taxi_data").mode("overwrite").saveAsTable("cleaned_taxi_data")
