@@ -11,6 +11,10 @@ services:
       - ./data:/data
     networks:
       - spark-network
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
 
   spark-worker-1:
     image: spark-cluster:4.0.0
@@ -24,6 +28,10 @@ services:
       - spark-master
     networks:
       - spark-network
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
 
   spark-worker-2:
     image: spark-cluster:4.0.0
@@ -37,6 +45,10 @@ services:
       - spark-master
     networks:
       - spark-network
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
 
   spark-jupyter:
     image: spark-cluster:4.0.0
@@ -54,6 +66,10 @@ services:
       - spark-master
     networks:
       - spark-network
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
 
 networks:
   spark-network:

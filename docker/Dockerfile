@@ -18,6 +18,7 @@ RUN pip install --no-cache-dir \
     pandas \
     matplotlib \
     ipykernel \
+    pyarrow \
     delta-spark==4.0.0 \
     papermill==2.6.0
 
