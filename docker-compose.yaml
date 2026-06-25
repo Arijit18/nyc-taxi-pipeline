@@ -9,6 +9,8 @@ services:
       - "8080:8080"
     volumes:
       - ./data:/data
+      - ./docker/jars/postgresql-42.7.3.jar:/opt/spark/jars/postgresql-42.7.3.jar
+      - ./config/hive-site.xml:/opt/spark/conf/hive-site.xml
     networks:
       - spark-network
     ulimits:
@@ -24,6 +26,8 @@ services:
       - "8081:8081"
     volumes:
       - ./data:/data
+      - ./docker/jars/postgresql-42.7.3.jar:/opt/spark/jars/postgresql-42.7.3.jar
+      - ./config/hive-site.xml:/opt/spark/conf/hive-site.xml
     depends_on:
       - spark-master
     networks:
@@ -41,6 +45,8 @@ services:
       - "8082:8081"
     volumes:
       - ./data:/data
+      - ./docker/jars/postgresql-42.7.3.jar:/opt/spark/jars/postgresql-42.7.3.jar
+      - ./config/hive-site.xml:/opt/spark/conf/hive-site.xml
     depends_on:
       - spark-master
     networks:
@@ -62,14 +68,31 @@ services:
     volumes:
       - ./data:/data
       - ./notebooks:/workspace/nyc-taxi-pipeline/notebooks
+      - ./config:/workspace/nyc-taxi-pipeline/config
+      - ./src:/workspace/nyc-taxi-pipeline/src
+      - ./docker/jars/postgresql-42.7.3.jar:/opt/spark/jars/postgresql-42.7.3.jar
+      - ./config/hive-site.xml:/opt/spark/conf/hive-site.xml
     depends_on:
       - spark-master
+      - hive-metastore-db
     networks:
       - spark-network
     ulimits:
       nofile:
         soft: 65536
         hard: 65536
+
+  hive-metastore-db:
+    image: postgres:15-alpine
+    container_name: hive-metastore-db
+    environment:
+      POSTGRES_DB: metastore
+      POSTGRES_USER: hive
+      POSTGRES_PASSWORD: hive
+    volumes:
+      - ./metastore-db:/var/lib/postgresql/data
+    networks:
+      - spark-network
 
 networks:
   spark-network:

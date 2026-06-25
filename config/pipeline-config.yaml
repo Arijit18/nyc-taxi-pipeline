@@ -1,0 +1,49 @@
+spark:
+  master: spark://spark-master:7077
+  executor_memory: 1500m
+  cores_max: 6
+
+paths:
+  raw: /data/nyc-taxi/raw
+  bronze: /data/nyc-taxi/bronze
+  silver_cleaned: /data/nyc-taxi/silver/cleaned
+  silver_quarantined: /data/nyc-taxi/silver/quarantined
+  gold: /data/nyc-taxi/gold
+  metadata: /data/nyc-taxi/metadata
+  zone_lookup_record: /data/nyc-taxi/taxi_zone_lookup.csv
+
+# Hard DQ rules — rows failing any of these are quarantined to silver/quarantined/
+# Note: the "void trip" rule (passenger=0 AND distance=0 AND fare=0) is pure logic
+# with no tunable threshold, so it stays in the notebook — it is not config.
+data_quality:
+  valid_year_min: 2024
+  valid_year_max: 2026
+  trip_duration_min_minutes: 0       # below 0 = dropoff before pickup
+  trip_duration_max_minutes: 1440    # 24 hours
+  trip_distance_max_miles: 100
+  fare_amount_min: -500
+  fare_amount_max: 500
+  tip_amount_max: 200
+
+# Imputation defaults — applied to cleaned rows after the quarantine split
+imputation:
+  passenger_count_default: 1         # NULL or 0 -> 1
+  ratecode_id_default: 99            # NULL -> 99 (TLC "unknown" code)
+  store_and_fwd_flag_default: "N"    # NULL -> "N" (quoted: unquoted N is YAML boolean false!)
+  mta_tax_min: -0.5                  # below this -> 0
+  mta_tax_max: 0.5                   # above this -> 0.5
+
+# Soft DQ rules — surcharge values NOT in these sets are flagged in dq_warnings
+# and zeroed during imputation. Negatives are legitimate refunds (reversals).
+surcharge_valid_values:
+  improvement_surcharge: [-1.0, -0.30, 0.0, 0.30, 1.0]
+  congestion_surcharge:  [-2.50, -0.75, 0.0, 0.75, 2.50]
+  airport_fee:           [-1.75, 0.0, 1.75]
+  cbd_congestion_fee:    [-0.75, 0.0, 0.75]
+
+metastore:
+  connection_url: "jdbc:postgresql://hive-metastore-db:5432/metastore"
+  driver: org.postgresql.Driver
+  username: hive
+  password: hive
+  warehouse_dir: /data/nyc-taxi/warehouse

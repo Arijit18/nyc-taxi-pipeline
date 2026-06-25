@@ -153,13 +153,20 @@ Each Silver run writes a timestamped JSON report to `/data/nyc-taxi/metadata/qua
 ```
 nyc-taxi-pipeline/
 ├── notebooks/                  # Jupyter notebooks (pipeline stages)
+├── src/                        # Shared Python modules (importable inside Docker)
+│   ├── spark_utils.py          # create_spark_session() — shared SparkSession factory
+│   └── dq_rules.py             # apply_dq_flags(), apply_dq_warnings()
+├── tests/                      # pytest test suite (runs locally, no Docker needed)
+│   ├── conftest.py             # SparkSession fixture (local[2] mode)
+│   └── test_dq_rules.py        # 16 tests for DQ tagging logic
 ├── data/
 │   └── nyc-taxi/
 │       ├── raw/                # Source parquet files (not committed)
 │       ├── bronze/             # Bronze layer output (not committed)
 │       ├── silver/             # Silver layer output (not committed)
 │       ├── gold/               # Gold layer output (not committed)
-│       ├── metadata/           # Ingestion log + quality reports
+│       ├── metadata/           # Ingestion log, quality reports, silver processing log
+│       ├── pipeline_runs/      # Papermill execution notebooks (persisted to host)
 │       └── taxi_zone_lookup.csv
 ├── docker/                     # Spark cluster Dockerfile
 ├── docker-compose.yaml
@@ -171,10 +178,18 @@ nyc-taxi-pipeline/
 
 ---
 
+## Running Tests
+
+```bash
+# From project root (requires pyspark + pytest installed locally)
+pip install pytest pytest-timeout
+pytest tests/ -v
+```
+
+Tests use `local[2]` mode — no Docker cluster required.
+
+---
+
 ## Known Limitations
 
-- **Silver is full-reprocess**: Every Silver run reads all Bronze data and rewrites Silver. No incremental processing yet (planned in P15).
-- **No orchestration**: The master pipeline notebook exists but has not been fully tested end-to-end.
-- **No config file**: Paths and thresholds are hardcoded in each notebook (planned in P12).
-- **No tests**: DQ and transformation logic is untested (planned in P17).
 - **Local cluster only**: Designed for a local Docker Spark cluster. Not yet adapted for cloud (AWS EMR, Glue, Databricks).
